@@ -11,13 +11,16 @@ dependencies = [
     "jaxtyping>=0.3.11",
 ]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
 
 [tool.mypy]
 python_version = "3.13"
+files = ["src", "tests"]
 ignore_missing_imports = true
 check_untyped_defs = true
+warn_unused_ignores = true
 
 [tool.ruff.lint]
 ignore = ["F722"]
