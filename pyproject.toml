@@ -4,14 +4,28 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
-    { name = "Ain Soph Aur", email = "ainsoph_itmo@mail.ru" }
+    { name = "Viktor Dumtsev", email = "ainsoph_itmo@mail.ru" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "jaxtyping>=0.3.11",
+]
 
-[project.scripts]
-gpt-ablations = "gpt_ablations:main"
+[tool.uv]
+package = false
 
-[build-system]
-requires = ["uv_build>=0.14.0,<0.15.0"]
-build-backend = "uv_build"
+[tool.mypy]
+python_version = "3.13"
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[tool.ruff.lint]
+ignore = ["F722"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.9",
+    "beartype>=0.19",
+    "mypy>=2.5.0",
+]
