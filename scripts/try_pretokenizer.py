@@ -1,11 +1,14 @@
 import json
 from pathlib import Path
 
-from gpt_ablations.tokenizer.pretokenize import pretokenize
+from gpt_ablations.tokenizer.train import build_vocab
 
 output_file = (
-    Path(__file__).resolve().parent.parent / "datasets" / "pretokenize_results.json"
+    Path(__file__).resolve().parent.parent
+    / "datasets"
+    / "pretokenize_results_parallel.json"
 )
-vocab: dict[str, int] = dict(pretokenize().most_common())
+vocab: dict[bytes, int] = dict(build_vocab().most_common())
+hex_vocab: dict[str, int] = {k.hex(): v for k, v in vocab.items()}
 with output_file.open("w", encoding="utf-8") as f:
-    json.dump(vocab, f, indent=2, ensure_ascii=False)
+    json.dump(hex_vocab, f, indent=2, ensure_ascii=False)

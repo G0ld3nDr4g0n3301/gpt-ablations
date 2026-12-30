@@ -4,18 +4,13 @@ from pathlib import Path
 import regex as re
 
 from gpt_ablations.tokenizer.config import (
-    CHUNK_SIZE,
-    EOT,
     GPT_PRETOKENIZE_RE,
-    TINYSTORIES_FILE,
 )
 
 GPT_PRETOKENIZE: re.Pattern[str] = re.compile(GPT_PRETOKENIZE_RE)
 
 
-def get_story(
-    path: Path = TINYSTORIES_FILE, eot: str = EOT, size: int = CHUNK_SIZE
-) -> Iterator[str]:
+def get_story(path: Path, eot: str, size: int) -> Iterator[str]:
     tail: str = ""
     with path.open("r", encoding="utf-8") as f:
         while chunk := f.read(size):
@@ -26,9 +21,9 @@ def get_story(
         yield tail
 
 
-def iter_batches(path: Path = TINYSTORIES_FILE, batch_size: int = 100):
+def iter_batches(path: Path, eot: str, read_size: int, batch_size: int):
     batch: list[str] = []
-    for story in get_story(path=path):
+    for story in get_story(path, eot, read_size):
         batch.append(story)
         if len(batch) >= batch_size:
             yield batch
