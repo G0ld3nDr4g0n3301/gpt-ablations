@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from gpt_ablations.data.pretokenize import pretokenize
+from gpt_ablations.tokenizer.pretokenize import pretokenize
 
 output_file = (
     Path(__file__).resolve().parent.parent / "datasets" / "pretokenize_results.json"
