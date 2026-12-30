@@ -38,7 +38,7 @@ def train_bpe(
     special_tokens: list[str] | None = None,
 ) -> tuple[list[list[int]], dict[int, bytes], dict[str, int]]:
     if special_tokens is None:
-        special_tokens = ["<|pad|>", "<|eos|>"]
+        special_tokens = ["<|bos|>", "<|pad|>", "<|eos|>"]
 
     N: int = sum(len(c) for c in chunks)
     token: ArrayType = array("H", [0]) * N
