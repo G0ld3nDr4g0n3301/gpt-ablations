@@ -25,7 +25,6 @@ def save_tokenizer(
         json.dump(final_file, file, indent=2)
 
 
-
 def load_tokenizer(
     path: Path = TOKENIZER_FILE_PATH,
 ) -> tuple[
