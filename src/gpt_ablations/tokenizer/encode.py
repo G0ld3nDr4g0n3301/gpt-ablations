@@ -1,5 +1,5 @@
 from collections.abc import Iterable
-from functools import cache
+from functools import lru_cache
 from itertools import pairwise
 from multiprocessing import Pool, cpu_count
 
@@ -35,7 +35,7 @@ def apply_merges_naive(
     return tokens
 
 
-@cache
+@lru_cache(maxsize=65536)
 def _apply_merges_cached(chunk: bytes) -> list[int]:
     assert _MERGE_RANKS is not None and _MERGE_IDS is not None
     return apply_merges_naive(list(chunk), _MERGE_RANKS, _MERGE_IDS)
@@ -81,7 +81,7 @@ def encode_parallel(
     with Pool(
         processes=workers, initializer=setup_encode, initargs=(merge_ranks, merge_ids)
     ) as pool:
-        yield from pool.imap_unordered(_encode_worker, batches)
+        yield from pool.imap(_encode_worker, batches)
 
 
 def decode(ids: list[int], vocab: dict[int, bytes]) -> str:
