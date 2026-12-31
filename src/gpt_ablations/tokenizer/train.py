@@ -4,7 +4,12 @@ from collections import Counter, defaultdict
 from multiprocessing import Pool, cpu_count
 from pathlib import Path
 
-from gpt_ablations.tokenizer.config import CHUNK_SIZE, EOT, TINYSTORIES_FILE
+from gpt_ablations.tokenizer.config import (
+    CHUNK_SIZE,
+    EOT,
+    STORIES_BATCH_SIZE,
+    TINYSTORIES_FILE,
+)
 from gpt_ablations.tokenizer.pretokenize import iter_batches, pretokenize
 
 
@@ -19,7 +24,7 @@ def build_vocab(
     path: Path = TINYSTORIES_FILE,
     eot: str = EOT,
     read_size: int = CHUNK_SIZE,
-    batch_size: int = 1000,
+    batch_size: int = STORIES_BATCH_SIZE,
     n_workers: int | None = None,
 ) -> Counter[bytes]:
     n_workers = n_workers or cpu_count()

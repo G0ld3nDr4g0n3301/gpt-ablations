@@ -21,7 +21,9 @@ def get_story(path: Path, eot: str, size: int) -> Iterator[str]:
         yield tail
 
 
-def iter_batches(path: Path, eot: str, read_size: int, batch_size: int):
+def iter_batches(
+    path: Path, eot: str, read_size: int, batch_size: int
+) -> Iterator[list[str]]:
     batch: list[str] = []
     for story in get_story(path, eot, read_size):
         batch.append(story)
