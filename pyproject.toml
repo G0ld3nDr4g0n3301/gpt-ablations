@@ -9,6 +9,8 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "jaxtyping>=0.3.11",
+    "numpy>=2.6.0",
+    "regex>=2026.12.31",
 ]
 
 [build-system]
