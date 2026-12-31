@@ -40,6 +40,8 @@ def train_bpe(
     if special_tokens is None:
         special_tokens = ["<|bos|>", "<|pad|>", "<|eos|>"]
 
+    assert vocab_size >= 256 + len(special_tokens)
+
     N: int = sum(len(c) for c in chunks)
     token: ArrayType = array("H", [0]) * N
     prev: ArrayType = array("i", [-1]) * N
