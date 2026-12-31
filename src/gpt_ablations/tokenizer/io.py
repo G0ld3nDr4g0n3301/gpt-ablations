@@ -13,8 +13,8 @@ def save_tokenizer(
     path: Path = TOKENIZER_FILE_PATH,
 ) -> None:
     base64_vocab = {
-        id: base64.b64encode(token_bytes).decode("ascii")
-        for id, token_bytes in vocab.items()
+        token_id: base64.b64encode(token_bytes).decode("ascii")
+        for token_id, token_bytes in vocab.items()
     }
     final_file: dict[str, Any] = {}
     final_file["merge_rules"] = merge_rules
@@ -49,10 +49,10 @@ def load_tokenizer(
     regex: str = final_file["regex"]
 
     merge_ranks: dict[tuple[int, int], int] = {
-        (id[0], id[1]): rank for rank, id in enumerate(merge_rules)
+        (token_id[0], token_id[1]): rank for rank, token_id in enumerate(merge_rules)
     }
     merge_ids: dict[tuple[int, int], int] = {
-        (id[0], id[1]): id[2] for id in merge_rules
+        (token_id[0], token_id[1]): token_id[2] for token_id in merge_rules
     }
 
     return merge_ranks, merge_ids, vocab, special_tokens, regex
