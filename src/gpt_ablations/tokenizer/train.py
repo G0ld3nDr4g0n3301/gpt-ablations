@@ -94,7 +94,9 @@ def train_bpe(
             heapq.heappush(heap, (-pair_counts[candidate[1]], candidate[1]))
             continue
         pair: tuple[int, int] = candidate[1]
-        occurances: list[tuple[int, int]] = list(pair_positions[pair])  # copy!
+        occurances: list[tuple[int, int]] = sorted(
+            pair_positions[pair]
+        )  # copy! sorted for determenism as set is not determenisticly ordered.
         vocab[current_token_id] = vocab[pair[0]] + vocab[pair[1]]
         merge_rules.append([pair[0], pair[1], current_token_id])
         for f_id, s_id in occurances:
