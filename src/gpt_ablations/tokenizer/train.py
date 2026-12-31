@@ -63,6 +63,9 @@ def train_bpe(
     current_token_id: int = 256
     merges = vocab_size - len(special_tokens) - 256
 
+    for special_symbol, sid in special_ids.items():
+        vocab[sid] = special_symbol.encode("utf-8")
+
     node_id: int = 0
     for chunk in chunks:
         prev_node: int = -1

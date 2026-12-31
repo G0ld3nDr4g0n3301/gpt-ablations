@@ -85,4 +85,4 @@ def encode_parallel(
 
 
 def decode(ids: list[int], vocab: dict[int, bytes]) -> str:
-    return b"".join([vocab[id] for id in ids]).decode("utf-8")
+    return b"".join([vocab[id] for id in ids]).decode("utf-8", errors="replace")
