@@ -44,8 +44,8 @@ def train_bpe(
 
     N: int = sum(len(c) for c in chunks)
     token: ArrayType = array("H", [0]) * N
-    prev: ArrayType = array("i", [-1]) * N
-    next: ArrayType = array("i", [-1]) * N
+    prev_node: ArrayType = array("i", [-1]) * N
+    next_node: ArrayType = array("i", [-1]) * N
     alive: bytearray = bytearray([1]) * N
     freq: ArrayType = array("I", [0]) * N
 
@@ -70,21 +70,21 @@ def train_bpe(
 
     node_id: int = 0
     for chunk in chunks:
-        prev_node: int = -1
+        prev_node_id: int = -1
         chunk_freq: int = chunks[chunk]
         for byte_id in range(len(chunk)):
             token[node_id] = chunk[byte_id]
             freq[node_id] = chunk_freq
-            prev[node_id] = prev_node
-            if prev_node != -1:
-                next[prev_node] = node_id
+            prev_node[node_id] = prev_node_id
+            if prev_node_id != -1:
+                next_node[prev_node_id] = node_id
                 curr_pair: tuple[int, int] = (chunk[byte_id - 1], chunk[byte_id])
                 position: tuple[int, int] = (node_id - 1, node_id)
                 pair_positions[curr_pair].add(position)
                 pair_counts[curr_pair] += chunk_freq
-            prev_node = node_id
+            prev_node_id = node_id
             node_id += 1
-        next[node_id - 1] = -1
+        next_node[node_id - 1] = -1
 
     heap: list[tuple[int, tuple[int, int]]] = [
         (-count, pair) for pair, count in pair_counts.items()
@@ -110,8 +110,8 @@ def train_bpe(
             if (token[f_id], token[s_id]) != pair:
                 continue
 
-            if prev[f_id] != -1:
-                prev_id: int = prev[f_id]
+            if prev_node[f_id] != -1:
+                prev_id: int = prev_node[f_id]
                 prev_pair: tuple[int, int] = (token[prev_id], token[f_id])
                 pair_counts[prev_pair] -= freq[f_id]
                 pair_positions[prev_pair].discard((prev_id, f_id))
@@ -122,12 +122,12 @@ def train_bpe(
 
                 heapq.heappush(heap, (-pair_counts[new_pair_prev], new_pair_prev))
 
-            if next[s_id] != -1:
-                next_id: int = next[s_id]
+            if next_node[s_id] != -1:
+                next_id: int = next_node[s_id]
                 next_pair: tuple[int, int] = (token[s_id], token[next_id])
                 pair_counts[next_pair] -= freq[s_id]
                 pair_positions[next_pair].discard((s_id, next_id))
-                prev[next_id] = f_id
+                prev_node[next_id] = f_id
 
                 new_pair_next: tuple[int, int] = (current_token_id, token[next_id])
                 pair_counts[new_pair_next] += freq[f_id]
@@ -137,7 +137,7 @@ def train_bpe(
 
             token[f_id] = current_token_id
             alive[s_id] = 0
-            next[f_id] = next[s_id]
+            next_node[f_id] = next_node[s_id]
 
         pair_positions.pop(pair, None)
         pair_counts.pop(pair, None)
