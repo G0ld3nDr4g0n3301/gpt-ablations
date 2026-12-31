@@ -104,6 +104,7 @@ def train_bpe(
         )  # copy! sorted for determenism as set is not determenisticly ordered.
         vocab[current_token_id] = vocab[pair[0]] + vocab[pair[1]]
         merge_rules.append([pair[0], pair[1], current_token_id])
+        dirty_pairs: set[tuple[int, int]] = set()
         for f_id, s_id in occurances:
             if not (alive[f_id] and alive[s_id]):
                 continue
@@ -120,7 +121,7 @@ def train_bpe(
                 pair_counts[new_pair_prev] += freq[f_id]
                 pair_positions[new_pair_prev].add((prev_id, f_id))
 
-                heapq.heappush(heap, (-pair_counts[new_pair_prev], new_pair_prev))
+                dirty_pairs.add(new_pair_prev)
 
             if next_node[s_id] != -1:
                 next_id: int = next_node[s_id]
@@ -133,11 +134,15 @@ def train_bpe(
                 pair_counts[new_pair_next] += freq[f_id]
                 pair_positions[new_pair_next].add((f_id, next_id))
 
-                heapq.heappush(heap, (-pair_counts[new_pair_next], new_pair_next))
+                dirty_pairs.add(new_pair_next)
 
             token[f_id] = current_token_id
             alive[s_id] = 0
             next_node[f_id] = next_node[s_id]
+
+        for p in dirty_pairs:
+            if pair_counts[p] > 0:
+                heapq.heappush(heap, (-pair_counts[p], p))
 
         pair_positions.pop(pair, None)
         pair_counts.pop(pair, None)
